@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hungry Puppy — Game Design Document</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue-dark:   #1a4a8a;
+      --blue-mid:    #2563c9;
+      --blue-light:  #5b9ef5;
+      --blue-pale:   #dceeff;
+      --blue-pastel: #eef5ff;
+      --white:       #ffffff;
+      --cream:       #f8fbff;
+      --gold:        #f5c842;
+      --gold-dark:   #d4a017;
+      --brown:       #b87333;
+      --text-dark:   #0d2b5e;
+      --text-mid:    #2a4a80;
+      --text-soft:   #5a78aa;
+      --border:      #c5dcf8;
+      --shadow:      rgba(26,74,138,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(160deg, var(--blue-dark) 0%, var(--blue-mid) 55%, var(--blue-light) 100%);
+      padding: 56px 20px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw prints scattered in background */
+    header::before {
+      content: '🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      font-size: 2rem;
+      opacity: 0.07;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      padding: 20px;
+      pointer-events: none;
+      letter-spacing: 30px;
+      line-height: 3;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .genre-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: #d6eaff;
+      font-family: 'Baloo 2', cursive;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 4px 16px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    /* Big dachshund emoji in header */
+    .header-dog {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 10px;
+      animation: waggle 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+    }
+
+    @keyframes waggle {
+      0%, 100% { transform: rotate(-5deg) scale(1); }
+      50%       { transform: rotate(5deg) scale(1.07); }
+    }
+
+    header h1 {
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 3px 20px rgba(0,0,0,0.25);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    header h1 span {
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(245,200,66,0.5);
+    }
+
+    .header-sub {
+      color: #b8d8ff;
+      font-size: 1rem;
+      font-family: 'Nunito', sans-serif;
+      margin-bottom: 26px;
+    }
+
+    .meta-chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .meta-chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-size: 0.83rem;
+      color: #e4f0ff;
+    }
+
+    .meta-chip strong {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #8bc0ff;
+      margin-bottom: 2px;
+    }
+
+    /* Bone divider */
+    .bone-divider {
+      text-align: center;
+      font-size: 1.4rem;
+      letter-spacing: 10px;
+      color: rgba(255,255,255,0.25);
+      margin: 0;
+      padding: 10px 0 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 2px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    nav a {
+      color: var(--text-soft);
+      text-decoration: none;
+      padding: 14px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-family: 'Baloo 2', cursive;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--blue-mid);
+      border-bottom-color: var(--blue-light);
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 20px 90px;
+    }
+
+    /* ── SECTION CARDS ── */
+    .section-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 34px 38px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 24px var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle paw watermark in corner */
+    .section-card::after {
+      content: '🐾';
+      position: absolute;
+      bottom: 12px;
+      right: 18px;
+      font-size: 2.5rem;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    .section-card h2 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-number {
+      background: var(--blue-pale);
+      color: var(--blue-mid);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .section-icon {
+      font-size: 1.4rem;
+    }
+
+    .section-card p {
+      color: var(--text-mid);
+      margin-bottom: 14px;
+      font-size: 0.97rem;
+    }
+
+    .section-card p:last-child { margin-bottom: 0; }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .info-box {
+      background: var(--blue-pastel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .info-box .label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--blue-light);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .info-box .value {
+      font-size: 0.95rem;
+      color: var(--blue-dark);
+      font-weight: 700;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    /* ── DACHSHUND SNAKE PREVIEW ── */
+    .dog-preview {
+      background: linear-gradient(135deg, var(--blue-pale), #cde4ff);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dog-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(6, 40px);
+      gap: 3px;
+      max-width: 420px;
+      margin: 0 auto 14px;
+    }
+
+    .grid-cell {
+      border-radius: 5px;
+      background: rgba(255,255,255,0.4);
+    }
+
+    .dog-head   { background: var(--brown); border-radius: 7px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
+    .dog-body   { background: #c8813a; border-radius: 5px; }
+    .dog-tail   { background: #a0631e; border-radius: 5px; }
+    .fry-cell   { background: var(--gold); border-radius: 5px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .bone-cell  { background: #e0f0ff; border-radius: 5px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; }
+
+    .dog-preview p {
+      font-family: 'Baloo 2', cursive;
+      color: var(--blue-dark);
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    /* Simple inline snake art */
+    .snake-art {
+      font-size: 1.6rem;
+      letter-spacing: 4px;
+      display: block;
+      margin: 4px 0 10px;
+    }
+
+    /* ── CONTROL LIST ── */
+    .control-list { list-style: none; margin-top: 10px; }
+
+    .control-list li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1.5px dashed var(--border);
+      color: var(--text-mid);
+      font-size: 0.95rem;
+    }
+
+    .control-list li:last-child { border-bottom: none; }
+
+    .key-badge {
+      background: var(--blue-dark);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    /* ── VAR TABLE ── */
+    .var-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    .var-table th {
+      text-align: left;
+      color: var(--blue-light);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 4px 14px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .var-table td {
+      padding: 10px 14px;
+      color: var(--text-mid);
+      background: var(--blue-pastel);
+    }
+
+    .var-table td:first-child {
+      color: var(--blue-mid);
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .var-table td:last-child { border-radius: 0 10px 10px 0; }
+
+    /* ── RULE LIST ── */
+    .rule-list { list-style: none; margin-top: 14px; }
+
+    .rule-list li {
+      background: var(--blue-pastel);
+      border-left: 4px solid var(--blue-mid);
+      border-radius: 0 10px 10px 0;
+      padding: 11px 16px;
+      margin-bottom: 8px;
+      color: var(--text-mid);
+      font-size: 0.93rem;
+    }
+
+    .rule-list li .if-word {
+      color: var(--blue-mid);
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .rule-list li .then-word {
+      color: #1a9070;
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    /* ── LOOP STEPS ── */
+    .loop-steps { list-style: none; counter-reset: step-counter; margin-top: 14px; }
+
+    .loop-steps li {
+      counter-increment: step-counter;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1.5px dashed var(--border);
+      color: var(--text-mid);
+      font-size: 0.95rem;
+    }
+
+    .loop-steps li:last-child { border-bottom: none; }
+
+    .loop-steps li::before {
+      content: counter(step-counter);
+      background: var(--blue-mid);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Baloo 2', cursive;
+      box-shadow: 0 2px 6px rgba(37,99,201,0.3);
+    }
+
+    /* ── CHANGE BLOCK ── */
+    .change-block {
+      background: var(--blue-pastel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+
+    .change-block .problem-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #d46030;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .change-block .fix-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #1a9070;
+      font-weight: 800;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    /* ── FLOWCHART ── */
+    .flowchart {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-box {
+      background: var(--blue-pastel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 26px;
+      text-align: center;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+      min-width: 220px;
+      max-width: 340px;
+      font-weight: 600;
+    }
+
+    .flow-box.decision {
+      background: #ddeeff;
+      border-color: var(--blue-mid);
+      border-style: dashed;
+      color: var(--blue-dark);
+      font-weight: 700;
+    }
+
+    .flow-box.start-end {
+      background: linear-gradient(135deg, var(--blue-mid), var(--blue-light));
+      border: none;
+      color: #fff;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      border-radius: 30px;
+      box-shadow: 0 4px 14px rgba(37,99,201,0.35);
+    }
+
+    .flow-box.win {
+      background: linear-gradient(135deg, #1a9070, #2dc59a);
+      border: none;
+      color: #fff;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      border-radius: 30px;
+      box-shadow: 0 4px 14px rgba(26,144,112,0.35);
+    }
+
+    .flow-arrow {
+      color: var(--blue-light);
+      font-size: 1.4rem;
+      line-height: 1;
+      padding: 3px 0;
+    }
+
+    .flow-branch {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+
+    .flow-branch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-branch-label {
+      font-size: 0.73rem;
+      color: var(--text-soft);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* ── BONE BANNER ── */
+    .bone-banner {
+      background: linear-gradient(90deg, var(--blue-pale), #cde4ff, var(--blue-pale));
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 10px;
+      margin-bottom: 28px;
+      border: 1.5px solid var(--border);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      border-top: 2px dashed var(--border);
+      font-family: 'Baloo 2', cursive;
+    }
+
+    footer .paws { font-size: 1.1rem; letter-spacing: 6px; display: block; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <div class="header-inner">
+      <div class="genre-badge">🎮 Digital Game</div>
+      <span class="header-dog">🌭</span>
+      <h1>Hungry <span>Puppy</span></h1>
+      <p class="header-sub">By Chris &amp; Kayden &nbsp;·&nbsp; Period 3 &nbsp;·&nbsp; Game Design &amp; Programming</p>
+
+      <div class="meta-chips">
+        <div class="meta-chip"><strong>Platform</strong>Computer</div>
+        <div class="meta-chip"><strong>Genre</strong>Snake / Runner</div>
+        <div class="meta-chip"><strong>Audience</strong>Ages 6+</div>
+        <div class="meta-chip"><strong>Engine</strong>Unity</div>
+      </div>
+    </div>
+    <div class="bone-divider">🦴 &nbsp; 🐾 &nbsp; 🦴 &nbsp; 🐾 &nbsp; 🦴</div>
+  </header>
+
+  <!-- ══ NAV ══ -->
+  <nav>
+    <a href="#overview">🐶 Overview</a>
+    <a href="#goal">🎯 Goal</a>
+    <a href="#controls">🕹️ Controls</a>
+    <a href="#mechanics">⚙️ Mechanics</a>
+    <a href="#loop">🔁 Loop</a>
+    <a href="#playtesting">🧪 Testing</a>
+    <a href="#flowchart">📊 Flowchart</a>
+    <a href="#reflection">💭 Reflection</a>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+
+    <!-- bone banner -->
+    <div class="bone-banner">🦴 &nbsp; 🐾 &nbsp; 🌭 &nbsp; 🍟 &nbsp; 🐾 &nbsp; 🦴</div>
+
+    <!-- ── 01 OVERVIEW ── -->
+    <section class="section-card" id="overview">
+      <h2><span class="section-number">01</span> <span class="section-icon">🐶</span> Game Overview</h2>
+
+      <p>
+        In this playful twist on Snake, you control a <strong>hungry little dachshund</strong> (that's a wiener dog!) that grows longer every time it gobbles up a crispy french fry 🍟. As the pup stretches across the screen, you have to carefully guide it around without running into its own wiggly body. The more fries it eats, the faster and trickier the game becomes!
+      </p>
+      <p>
+        Scattered across the map are <strong>dog bones 🦴</strong> that give bonus points. It's a simple, fun challenge that turns a classic concept into a quirky, tail-wagging adventure.
+      </p>
+
+      <!-- Cute snake/dachshund preview art -->
+      <div class="dog-preview">
+        <span class="snake-art">🐕&nbsp;🟫&nbsp;🟫&nbsp;🟫&nbsp;🟫&nbsp;🍟</span>
+        <span class="snake-art" style="font-size:1.1rem; letter-spacing:6px; opacity:0.5">🦴&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🦴</span>
+        <p>🐾 The dachshund grows longer with every fry it eats! 🐾</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box"><div class="label">Game Type</div><div class="value">2D Digital Game</div></div>
+        <div class="info-box"><div class="label">Platform</div><div class="value">Computer</div></div>
+        <div class="info-box"><div class="label">Target Audience</div><div class="value">Ages 6+</div></div>
+        <div class="info-box"><div class="label">Engine / Tools</div><div class="value">Unity</div></div>
+      </div>
+    </section>
+
+    <!-- ── 02 GOAL ── -->
+    <section class="section-card" id="goal">
+      <h2><span class="section-number">02</span> <span class="section-icon">🎯</span> Game Goal</h2>
+      <p>Eat as many french fries 🍟 and dog bones 🦴 as possible to grow your dachshund longer — without crashing into yourself!</p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="label">✅ Win Condition</div>
+          <div class="value">Reach the target score or fill the screen!</div>
+        </div>
+        <div class="info-box">
+          <div class="label">❌ Lose Condition</div>
+          <div class="value">Crash into yourself or the edge of the screen.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 03 CONTROLS ── -->
+    <section class="section-card" id="controls">
+      <h2><span class="section-number">03</span> <span class="section-icon">🕹️</span> Player Controls</h2>
+      <ul class="control-list">
+        <li><span class="key-badge">← Left Arrow</span> Turn the puppy left</li>
+        <li><span class="key-badge">→ Right Arrow</span> Turn the puppy right</li>
+        <li><span class="key-badge">↑ Up Arrow</span> Move the puppy up</li>
+        <li><span class="key-badge">↓ Down Arrow</span> Move the puppy down</li>
+      </ul>
+    </section>
+
+    <!-- ── 04 MECHANICS ── -->
+    <section class="section-card" id="mechanics">
+      <h2><span class="section-number">04</span> <span class="section-icon">⚙️</span> Game Mechanics &amp; Logic</h2>
+
+      <p><strong>Main Actions the Player Can Do:</strong></p>
+      <ul style="color:var(--text-mid); margin: 8px 0 22px 20px; line-height:2.2;">
+        <li>🐕 Maneuver the dachshund across the map</li>
+        <li>🍟 Collect french fries to grow longer and earn points</li>
+        <li>🦴 Collect dog bones for bonus points</li>
+        <li>💀 Avoid crashing into your own body</li>
+      </ul>
+
+      <p style="margin-bottom:8px;"><strong>Game Variables:</strong></p>
+      <table class="var-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Starting Value</th>
+            <th>What It Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>score</td>
+            <td>0</td>
+            <td>Tracks how many points the player has earned</td>
+          </tr>
+          <tr>
+            <td>health</td>
+            <td>1</td>
+            <td>How many lives the puppy has (one crash = game over)</td>
+          </tr>
+          <tr>
+            <td>timeRemaining</td>
+            <td>60 seconds</td>
+            <td>How much time is left to reach the goal</td>
+          </tr>
+          <tr>
+            <td>length</td>
+            <td>3 segments</td>
+            <td>How long the dachshund currently is</td>
+          </tr>
+          <tr>
+            <td>speed</td>
+            <td>1.0</td>
+            <td>Gets faster the more fries are eaten</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top:24px; margin-bottom:8px;"><strong>If / Then Rules:</strong></p>
+      <ul class="rule-list">
+        <li><span class="if-word">If</span> player collects a french fry 🍟 → <span class="then-word">add 10 points + grow 1 segment</span></li>
+        <li><span class="if-word">If</span> player collects a bone 🦴 → <span class="then-word">add 25 bonus points</span></li>
+        <li><span class="if-word">If</span> player hits its own body → <span class="then-word">lose 1 health (game over)</span></li>
+        <li><span class="if-word">If</span> player hits the wall → <span class="then-word">lose 1 health (game over)</span></li>
+        <li><span class="if-word">If</span> health equals 0 → <span class="then-word">the game ends (lose)</span></li>
+        <li><span class="if-word">If</span> time equals 0 → <span class="then-word">the game ends (lose)</span></li>
+        <li><span class="if-word">If</span> the dachshund fills the whole map → <span class="then-word">the player wins! 🎉</span></li>
+      </ul>
+    </section>
+
+    <!-- ── 05 GAME LOOP ── -->
+    <section class="section-card" id="loop">
+      <h2><span class="section-number">05</span> <span class="section-icon">🔁</span> Game Loop</h2>
+      <p>These steps repeat over and over while the game is running:</p>
+      <ol class="loop-steps">
+        <li>Check for player input — did the player press an arrow key?</li>
+        <li>Move the dachshund one step in the current direction</li>
+        <li>Check for collisions — did the puppy touch anything?</li>
+        <li>Update score or health based on what was touched</li>
+        <li>Spawn a new fry 🍟 if the last one was eaten</li>
+        <li>Check win or loss conditions</li>
+        <li>Repeat until the game ends!</li>
+      </ol>
+    </section>
+
+    <!-- ── 06 PLAYTESTING ── -->
+    <section class="section-card" id="playtesting">
+      <h2><span class="section-number">06</span> <span class="section-icon">🧪</span> Playtesting &amp; Changes</h2>
+      <p>Changes made after testing the game with real players:</p>
+
+      <div class="change-block">
+        <div class="problem-label">⚠️ Problem Found</div>
+        <p>Players said the game was too easy at the start.</p>
+        <div class="fix-label">✅ Changes Made</div>
+        <p>Added more obstacles and reduced starting time from 80 to 60 seconds. Also made the puppy speed up slightly with each fry eaten.</p>
+      </div>
+    </section>
+
+    <!-- ── 07 FLOWCHART ── -->
+    <section class="section-card" id="flowchart">
+      <h2><span class="section-number">07</span> <span class="section-icon">📊</span> Logic Flowchart</h2>
+      <p>This diagram shows how the game logic flows from start to finish:</p>
+
+      <div class="flowchart">
+        <div class="flow-box start-end">🐕 Start Game</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Set score = 0, health = 1, time = 60, length = 3</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">🕹️ Player presses a key?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Move the dachshund one step</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">💀 Did puppy hit itself or wall?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box">Lose 1 health 😢</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Keep going! 🐾</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">🍟 Did puppy collect a fry?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box">+10 pts, grow longer!</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Continue</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">🦴 Did puppy collect a bone?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box">+25 bonus pts! 🎉</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Continue</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">Is health = 0 OR time = 0?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box start-end">💀 Game Over</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Keep playing ↑</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">Did puppy fill the whole map?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box win">🏆 You Win! Woof!</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Loop back up ↑</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 08 REFLECTION ── -->
+    <section class="section-card" id="reflection">
+      <h2><span class="section-number">08</span> <span class="section-icon">💭</span> Designer Reflection</h2>
+
+      <p>
+        Creating this game idea made us think about how small changes can make a classic game feel new and fun. Turning the snake into a dachshund 🌭 and the food into french fries adds personality and humor. It showed us that creativity doesn't always mean starting from scratch — you can build on something familiar in a totally unique way!
+      </p>
+      <p>
+        We also learned how important simple goals and rules are for making a game enjoyable. Our game uses key programming ideas like <strong>variables</strong>, <strong>if/then logic</strong>, and <strong>game loops</strong> — which are the building blocks of all real games.
+      </p>
+      <p>
+        If we had more time, we'd add different types of food 🍖🥩 that give different power-ups, and maybe a two-player mode where two dachshunds race to eat the most fries! 🐕🐕
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <span class="paws">🐾 &nbsp; 🦴 &nbsp; 🐾 &nbsp; 🦴 &nbsp; 🐾</span>
+    Created by Chris &amp; Kayden &nbsp;·&nbsp; Game Design &amp; Programming &nbsp;·&nbsp; 2025
+  </footer>
+
+</body>
+</html>
